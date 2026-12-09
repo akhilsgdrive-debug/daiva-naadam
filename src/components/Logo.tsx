@@ -1,14 +1,2 @@
-import { Bell, Waves } from 'lucide-react';
 import { Link } from 'react-router-dom';
-
-export default function Logo({ compact = false }: { compact?: boolean }) {
-  return (
-    <Link to="/" className="group inline-flex items-center gap-3" aria-label="దైవనాదం home">
-      <span className="relative grid h-11 w-11 place-items-center rounded-full border border-gold/50 bg-maroon text-gold shadow-md dark:bg-gold dark:text-maroon">
-        <Bell size={21} strokeWidth={1.7} aria-hidden="true" />
-        <Waves className="absolute -bottom-1" size={16} strokeWidth={1.5} aria-hidden="true" />
-      </span>
-      {!compact && <span className="leading-none"><strong className="telugu block text-xl text-maroon dark:text-ivory">దైవనాదం</strong><small className="mt-1 block font-serif text-[10px] font-semibold tracking-[.18em] text-brown/60 dark:text-gold">DAIVA NAADAM</small></span>}
-    </Link>
-  );
-}
+export default function Logo({compact=false}:{compact?:boolean}){return <Link to="/" className="logo" aria-label="దైవనాదం home"><span className="logo-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M24 12c0 5-6 8-6 19h28c0-11-6-14-6-19zM15 34h34l-5 8H20zM28 43h8c0 6-8 6-8 0z"/><path className="wave" d="M11 51c8 5 14 5 22 0s14-5 20 0M16 57c6 3 11 3 17 0s11-3 16 0"/><text x="27" y="30">ॐ</text></svg></span>{!compact&&<span><strong>దైవనాదం</strong><small>DAIVA NAADAM</small></span>}</Link>}

@@ -1,17 +1,2 @@
-import { Outlet } from 'react-router-dom';
-import Assistant from './Assistant';
-import Footer from './Footer';
-import Header from './Header';
-import { ScrollToTop } from './ScrollToTop';
-
-export function Layout() {
-  return (
-    <>
-      <ScrollToTop />
-      <Header />
-      <main id="main-content"><Outlet /></main>
-      <Footer />
-      <Assistant />
-    </>
-  );
-}
+import { Outlet, useLocation } from 'react-router-dom'; import { useEffect } from 'react'; import Header from './Header'; import Footer from './Footer'; import Assistant from './Assistant';
+export default function Layout(){const{pathname}=useLocation();useEffect(()=>window.scrollTo({top:0,behavior:'smooth'}),[pathname]);return <><Header/><main id="main-content"><Outlet/></main><Footer/><Assistant/></>}

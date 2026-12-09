@@ -1,19 +1,3 @@
 import { useEffect } from 'react';
-
-export function Seo({ title, description, path = '' }: { title: string; description: string; path?: string }) {
-  useEffect(() => {
-    document.title = `${title} | దైవనాదం`;
-    const setMeta = (selector: string, attribute: string, value: string) => {
-      let element = document.querySelector<HTMLMetaElement>(selector);
-      if (!element) { element = document.createElement('meta'); document.head.appendChild(element); }
-      element.setAttribute(attribute, value);
-    };
-    setMeta('meta[name="description"]', 'content', description);
-    setMeta('meta[property="og:title"]', 'content', title);
-    setMeta('meta[property="og:description"]', 'content', description);
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
-    canonical.href = `https://akhilsgdrive-debug.github.io/daiva-naadam${path}`;
-  }, [title, description, path]);
-  return null;
-}
+const root='https://akhilsgdrive-debug.github.io/daiva-naadam';
+export default function Seo({title,description,path='/',type='website'}:{title:string;description:string;path?:string;type?:string}){useEffect(()=>{document.title=`${title} | దైవనాదం`;const set=(selector:string,attr:string,value:string)=>{let el=document.head.querySelector(selector) as HTMLMetaElement|HTMLLinkElement|null;if(!el){el=document.createElement(selector.startsWith('link')?'link':'meta') as HTMLMetaElement;if(selector.includes('canonical'))(el as HTMLLinkElement).rel='canonical';else if(selector.includes('property='))(el as HTMLMetaElement).setAttribute('property',selector.match(/"(.+)"/)?.[1]||'');else(el as HTMLMetaElement).name=selector.match(/"(.+)"/)?.[1]||'';document.head.appendChild(el)}el.setAttribute(attr,value)};set('meta[name="description"]','content',description);set('meta[property="og:title"]','content',title);set('meta[property="og:description"]','content',description);set('meta[property="og:type"]','content',type);set('meta[property="og:url"]','content',`${root}${path}`);set('link[rel="canonical"]','href',`${root}${path}`);},[title,description,path,type]);return null}
