@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFF8EB"/>
+      <stop offset="100%" stop-color="#D6AD60"/>
+    </radialGradient>
+    <linearGradient id="bell" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#D6AD60"/>
+      <stop offset="100%" stop-color="#8A6A2E"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="url(#bg)" stroke="#541B24" stroke-width="2"/>
+  <!-- sound waves -->
+  <g stroke="#541B24" stroke-width="1.5" fill="none" opacity="0.6">
+    <path d="M18 64 Q 24 56 18 48"/>
+    <path d="M26 72 Q 36 60 26 48"/>
+    <path d="M110 64 Q 104 56 110 48"/>
+    <path d="M102 72 Q 92 60 102 48"/>
+  </g>
+  <!-- Temple bell -->
+  <path d="M64 28 L64 36" stroke="#35251E" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48 78 C 48 54 56 40 64 40 C 72 40 80 54 80 78 Z" fill="url(#bell)" stroke="#35251E" stroke-width="2"/>
+  <ellipse cx="64" cy="80" rx="18" ry="4" fill="#8A6A2E" stroke="#35251E" stroke-width="1.5"/>
+  <circle cx="64" cy="88" r="3" fill="#541B24"/>
+  <!-- Om subtle -->
+  <text x="64" y="70" text-anchor="middle" font-family="serif" font-size="18" fill="#FFF8EB" opacity="0.85">ॐ</text>
+</svg>
