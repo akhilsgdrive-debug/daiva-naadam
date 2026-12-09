@@ -1,4 +1,4 @@
-name: Build and Deploy to GitHub Pages
+name: Build, Test and Deploy to GitHub Pages
 
 on:
   push:
@@ -20,23 +20,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
+      - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Content integrity tests
-        run: npm test
-
       - name: TypeScript check
         run: npm run typecheck
-
-      - name: Build
+      - name: Unit tests
+        run: npm test
+      - name: Install and build Firebase Functions
+        run: npm install --prefix functions --no-audit --no-fund && npm run build --prefix functions
+      - name: Production build
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
@@ -48,21 +44,14 @@ jobs:
           VITE_NEWSLETTER_URL: ${{ secrets.VITE_NEWSLETTER_URL }}
           VITE_CONTACT_URL: ${{ secrets.VITE_CONTACT_URL }}
         run: npm run build
-
-      - name: Copy 404 fallback for SPA routing
-        run: cp dist/index.html dist/404.html
-
-      - name: Add .nojekyll
-        run: touch dist/.nojekyll
-
+      - name: Add GitHub Pages SPA fallback
+        run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
-
   deploy:
     needs: build
     runs-on: ubuntu-latest
