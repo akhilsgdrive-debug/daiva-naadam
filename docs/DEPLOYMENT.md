@@ -1,24 +1,104 @@
-# Deployment
+# Deployment Guide
 
-## GitHub Pages
+DAIVA NAADAM uses GitHub Actions to deploy the frontend to GitHub Pages.
 
-The workflow `.github/workflows/deploy.yml` runs on every push to `main` and on manual dispatch. It installs dependencies, type-checks, runs unit tests, builds Firebase Functions, builds the production frontend, creates a Pages-compatible `404.html`, uploads the artifact and deploys with the official Pages actions.
+## Live URL
 
-Repository Settings > Pages must use **GitHub Actions** as the source. The production address is:
+```text
+https://akhilsgdrive-debug.github.io/daiva-naadam/
+```
 
-`https://akhilsgdrive-debug.github.io/daiva-naadam/`
+## GitHub repository
 
-Vite uses `base: '/daiva-naadam/'`, while React Router uses `import.meta.env.BASE_URL`. The copied `404.html` allows GitHub Pages to return the app shell for direct navigation. BrowserRouter then restores the requested path.
+```text
+https://github.com/akhilsgdrive-debug/daiva-naadam
+```
 
-## Firebase backend
+## Workflow file
 
-Firebase is deployed separately because GitHub Pages is static. Follow `FIREBASE_SETUP.md` to deploy Firestore rules, indexes, Storage rules and Functions. GitHub Actions does not deploy Firebase and has no server key.
+```text
+.github/workflows/deploy.yml
+```
 
-## Troubleshooting
+## What the workflow does
 
-- Blank page: confirm Vite base is `/daiva-naadam/` and inspect the Pages workflow.
-- Sign-in disabled: set all six Firebase client values and enable Email/Password.
-- `auth/unauthorized-domain`: add `akhilsgdrive-debug.github.io` to Firebase authorised domains.
-- Admin denied: set the custom claim and sign out/in for a fresh ID token.
-- AI setup response: deploy Functions, set `GEMINI_API_KEY`, then set `VITE_AI_ASSISTANT_URL`.
-- Firestore permission denied: deploy the checked-in rules and verify content has `publicationStatus: 'published'`.
+1. Runs on pushes to `main`.
+2. Supports manual workflow dispatch.
+3. Checks out the repository.
+4. Installs dependencies.
+5. Runs TypeScript checks.
+6. Runs the production Vite build.
+7. Copies `dist/index.html` to `dist/404.html` for GitHub Pages SPA routing.
+8. Adds `.nojekyll`.
+9. Uploads the Pages artifact.
+10. Deploys to GitHub Pages.
+
+## GitHub Pages settings
+
+In repository settings:
+
+1. Go to **Settings → Pages**.
+2. Set source to **GitHub Actions**.
+3. Ensure the environment is `github-pages`.
+4. HTTPS is enabled by default for `github.io` pages.
+
+## Required GitHub repository secrets
+
+Add these under **Settings → Secrets and variables → Actions**:
+
+```bash
+VITE_FIREBASE_API_KEY
+VITE_FIREBASE_AUTH_DOMAIN
+VITE_FIREBASE_PROJECT_ID
+VITE_FIREBASE_STORAGE_BUCKET
+VITE_FIREBASE_MESSAGING_SENDER_ID
+VITE_FIREBASE_APP_ID
+VITE_AI_ASSISTANT_URL
+VITE_NEWSLETTER_URL
+VITE_CONTACT_URL
+```
+
+If secrets are missing, the frontend still builds but Firebase-powered actions are disabled by configuration checks.
+
+## Vite base path
+
+`vite.config.ts` contains:
+
+```ts
+base: '/daiva-naadam/'
+```
+
+This is required for GitHub Pages asset paths.
+
+## SPA routing
+
+The workflow creates:
+
+```text
+dist/404.html
+```
+
+This allows refreshes on routes such as `/daiva-naadam/stotrams` and `/daiva-naadam/content/om-namo-narayanaya` to fall back to the React app.
+
+## Firebase backend deployment
+
+The GitHub Pages workflow deploys only the static frontend. Deploy Firebase backend separately:
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes,storage,functions
+```
+
+## Manual verification checklist
+
+After deployment:
+
+- Open the homepage.
+- Open `/stotrams`, `/temples`, `/festivals`, `/spiritual`.
+- Open a detail page and refresh it.
+- Search in Telugu and English.
+- Toggle Telugu/English language.
+- Toggle light/dark theme.
+- Check mobile navigation.
+- Confirm no Google Sign-In UI appears.
+- If Firebase is configured, test registration, login, password reset, favourites and profile.
+- If Functions are configured, test newsletter, contact and AI assistant.

@@ -1,31 +1,119 @@
-# Installation
+# Installation Guide
 
-## Requirements
+This guide sets up the DAIVA NAADAM frontend locally.
 
-- Node.js 20
+## Prerequisites
+
+- Node.js 20 or later
 - npm 10 or later
-- A Firebase project for account, database, storage and server features
+- Git
+- A Firebase project if you want authentication, Firestore, Storage and Functions to work locally
 
-## Local frontend
+## Clone the repository
 
 ```bash
 git clone https://github.com/akhilsgdrive-debug/daiva-naadam.git
 cd daiva-naadam
+```
+
+## Install dependencies
+
+```bash
 npm install
+```
+
+## Configure environment variables
+
+```bash
 cp .env.example .env
+```
+
+Fill in the Firebase web app values in `.env`:
+
+```bash
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+```
+
+For backend-powered forms and AI assistant, add the deployed Function URLs:
+
+```bash
+VITE_AI_ASSISTANT_URL=
+VITE_NEWSLETTER_URL=
+VITE_CONTACT_URL=
+```
+
+If these are blank, the UI stays honest: it shows that the feature is not configured and does not pretend success.
+
+## Run the app
+
+```bash
 npm run dev
 ```
 
-Without Firebase variables the public editorial demo still runs. Account, favourites, newsletter, contact, CMS and AI features display honest setup states instead of simulated success.
+Open:
 
-## Quality checks
+```text
+http://localhost:5173/daiva-naadam/
+```
+
+The project uses the same `/daiva-naadam/` base path locally and on GitHub Pages to catch asset-path issues early.
+
+## Type check
 
 ```bash
 npm run typecheck
-npm test
-npm run build
-npm install --prefix functions
-npm run build --prefix functions
 ```
 
-The Vite build uses `/daiva-naadam/` as its production base. Local Vite development continues to resolve routes normally.
+## Production build
+
+```bash
+npm run build
+```
+
+Output is generated in `dist/`.
+
+## Preview production build
+
+```bash
+npm run preview
+```
+
+## Functions local setup
+
+```bash
+cd functions
+npm install
+npm run build
+```
+
+To run emulators, install and configure Firebase CLI first:
+
+```bash
+npm install -g firebase-tools
+firebase login
+firebase use --add
+firebase emulators:start
+```
+
+## Common installation problems
+
+### Firebase is not configured
+
+The app still loads. Auth, favourites, newsletter, contact and assistant actions show clear configuration messages instead of fake success states.
+
+### Assets are missing on GitHub Pages
+
+Confirm `vite.config.ts` contains:
+
+```ts
+base: '/daiva-naadam/'
+```
+
+### Direct route refresh fails
+
+The deployment workflow copies `dist/index.html` to `dist/404.html`. GitHub Pages uses that fallback for SPA routes.

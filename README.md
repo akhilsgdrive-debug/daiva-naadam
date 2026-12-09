@@ -1,98 +1,266 @@
 # దైవనాదం (DAIVA NAADAM)
 
-**Where Devotion Finds Its Voice.** A bilingual, Telugu-first devotional and spiritual publication built with React, TypeScript, Vite, Firebase and GitHub Pages.
+**Where Devotion Finds Its Voice.**
 
-Live frontend: `https://akhilsgdrive-debug.github.io/daiva-naadam/`
+DAIVA NAADAM is a premium bilingual Telugu devotional and spiritual platform featuring stotrams, mantras, devotional songs, temples, Hindu festivals, spiritual articles and a secure AI devotional assistant.
 
-> The public editorial demo works without credentials. Firebase-backed accounts, favourites, subscriptions, contact storage, CMS and AI require the manual project configuration described below. The interface never simulates a successful backend action.
+- **Repository:** https://github.com/akhilsgdrive-debug/daiva-naadam
+- **Live website:** https://akhilsgdrive-debug.github.io/daiva-naadam/
+- **Primary language:** Telugu
+- **Secondary language:** English
+- **Authentication:** Firebase Email/Password only
+- **Google Sign-In:** Not implemented and intentionally prohibited
 
 ## Features
 
-- Telugu and English interface with saved language preference
-- Premium responsive South Indian devotional visual system
-- Deities, stotrams, mantras, authorised-audio catalogue, temples, festivals and spiritual articles
-- Bilingual search, category filters and local search history
-- Light/dark themes and accessible mobile navigation
-- Audio player that activates only when a real `audioUrl` exists
-- Email/password registration, login, verification status, reset and logout
-- Private favourites and recently viewed Firestore subcollections
-- Admin CMS protected by server-issued Firebase custom claims
-- Firestore and Storage rules, indexes and secure initial admin script
-- Firebase Function proxy for Gemini with origin, input and rate controls
-- Newsletter and contact persistence with validation
-- Page metadata, canonical links, sitemap, robots file and GitHub Pages route fallback
-- TypeScript checks, unit tests, Functions build and automatic Pages deployment
+### Public devotional website
 
-No Google Sign-In, Google OAuth, Facebook, Apple or social authentication is implemented.
+- Premium South Indian devotional design system using maroon, temple gold, ivory, deep brown and saffron.
+- Sticky responsive navigation with Telugu labels, search, language switcher, theme toggle, account access and favourites shortcut.
+- Cinematic homepage hero with daily devotional blessing card, copy/share actions and bilingual content.
+- Dedicated sections and routes for:
+  - దేవతలు / Gods & Goddesses
+  - స్తోత్రాలు / Stotrams
+  - మంత్రాలు / Mantras
+  - భక్తి గీతాలు / Devotional Songs
+  - దేవాలయాలు / Temples
+  - పండుగలు / Festivals
+  - ఆధ్యాత్మిక జ్ఞానం / Spiritual Knowledge
+- Detail pages with breadcrumbs, source notes, related content, share button and favourite button.
+- Telugu and English search across all sample content and published Firestore content.
+- Audio player that plays only when an authorised audio URL exists. It does not simulate unavailable tracks.
+- Newsletter and contact forms wired to secure Firebase Functions endpoints when configured.
+- Floating devotional AI assistant wired to a Firebase Function Gemini proxy when configured.
+- Static About, Contact, Privacy and Terms pages.
+- SEO metadata, sitemap, robots.txt and GitHub Pages SPA fallback.
 
-## Stack
+### User features
+
+- Email/password registration.
+- Email/password login.
+- Email verification.
+- Password reset.
+- Persistent Firebase sessions.
+- Secure logout.
+- Protected profile page.
+- User favourites stored in Firestore.
+- Recently viewed content history stored in Firestore.
+- No Google Sign-In, Google OAuth, Facebook login, Apple login or social login UI.
+
+### Admin features
+
+- Admin dashboard protected by Firebase custom claims.
+- Overview metrics for users, articles, stotrams, songs, temples and newsletter subscribers.
+- Content editor with Telugu title, English title, description, content body, category, author, tags, status, SEO title, SEO description, featured image and audio URL.
+- Image/audio upload to Firebase Storage for authorised admins.
+- Publish/unpublish status support.
+- Server-side admin provisioning Function for existing admins.
+- Firestore and Storage rules prevent users from becoming admins through frontend fields.
+
+### AI assistant
+
+The assistant named **దైవనాదం ఆధ్యాత్మిక సహాయకుడు** is implemented as a secure Firebase Function.
+
+Rules enforced in the server prompt:
+
+- Reply in Telugu or English based on visitor language.
+- Be respectful and neutral.
+- Distinguish traditional beliefs from historically verified facts.
+- Never fabricate scripture quotations, verse numbers, temple timings, prices or official claims.
+- Say when uncertain.
+- Do not present one religious interpretation as universal.
+- Do not expose Gemini API keys in frontend code.
+
+## Technology stack
 
 | Layer | Implementation |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind base, custom CSS, Lucide icons |
-| Routing | React Router with GitHub Pages base and 404 app-shell fallback |
-| Authentication | Firebase email/password only |
-| Data and files | Firestore and Firebase Storage |
-| Server | Firebase Functions on Node 20 |
-| AI | Gemini called only by a server-side Function |
-| CI/CD | GitHub Actions and GitHub Pages |
+| Frontend | React 18, TypeScript, Vite |
+| Styling | Tailwind CSS, custom design system |
+| Icons | Lucide React |
+| Routing | React Router, GitHub Pages-compatible basename `/daiva-naadam/` |
+| Auth | Firebase Authentication, Email/Password only |
+| Database | Firebase Firestore |
+| Storage | Firebase Storage |
+| Functions | Firebase Functions, Node 20 |
+| AI | Gemini API through secure Firebase Function |
+| Deployment | GitHub Actions to GitHub Pages |
+| Hosting | GitHub Pages frontend, Firebase Functions backend |
 
 ## Repository structure
 
 ```text
-.github/workflows/deploy.yml     CI, tests, build and Pages deployment
-public/                          logo, favicon, robots and sitemap
-src/components/                  navigation, cards, player, SEO, assistant
-src/contexts/                    auth, language, theme and catalogue state
-src/data/                        clearly identified editorial demo records
-src/pages/                       public, account, profile and admin routes
-src/services/                    Firebase and user-data access
-src/styles/                      responsive brand design system
-src/utils/                       search and tests
-firebase/                        Firestore indexes/rules and Storage rules
-functions/                       secure AI and admin Functions
-scripts/                         initial admin provisioning
- docs/                           installation, Firebase, admin and deployment
+daiva-naadam/
+├── public/
+│   ├── favicon.svg
+│   ├── logo.svg
+│   ├── robots.txt
+│   └── sitemap.xml
+├── src/
+│   ├── components/
+│   ├── contexts/
+│   ├── data/
+│   ├── hooks/
+│   ├── layouts/
+│   ├── pages/
+│   ├── services/
+│   ├── styles/
+│   ├── types/
+│   ├── App.tsx
+│   └── main.tsx
+├── functions/
+│   ├── src/index.ts
+│   ├── package.json
+│   └── tsconfig.json
+├── firebase/
+│   ├── firestore.rules
+│   ├── firestore.indexes.json
+│   └── storage.rules
+├── docs/
+│   ├── ADMIN_SETUP.md
+│   ├── DEPLOYMENT.md
+│   ├── FIREBASE_SETUP.md
+│   └── INSTALLATION.md
+├── .github/workflows/deploy.yml
+├── .env.example
+├── .gitignore
+├── firebase.json
+├── index.html
+├── package.json
+├── package-lock.json
+├── postcss.config.js
+├── tailwind.config.js
+├── tsconfig.json
+├── tsconfig.node.json
+├── vite.config.ts
+├── README.md
+└── LICENSE
 ```
 
-## Local development
+## Local installation
 
 ```bash
+git clone https://github.com/akhilsgdrive-debug/daiva-naadam.git
+cd daiva-naadam
 npm install
 cp .env.example .env
 npm run dev
 ```
 
-See `docs/INSTALLATION.md` for checks and build commands.
+The app runs at `http://localhost:5173/daiva-naadam/`.
 
-## Firebase and environment setup
-
-Follow `docs/FIREBASE_SETUP.md`. The frontend needs the six public Firebase Web values shown in `.env.example`. Put them into local `.env` and GitHub Actions secrets. The Gemini key is server-only and belongs in Firebase Secret Manager as `GEMINI_API_KEY`, never in `.env` or GitHub Pages variables.
-
-Enable **Email/Password only** in Firebase Authentication. Add the GitHub Pages domain to authorised domains. Deploy the checked-in Firestore and Storage rules before enabling account features.
-
-## Admin provisioning
-
-Admin status is a Firebase custom claim and cannot be changed through frontend data. Follow `docs/ADMIN_SETUP.md` to provision the first verified account on a secure local machine. Never commit a service account.
-
-## Build and test
+## Build and type check
 
 ```bash
 npm run typecheck
-npm test
 npm run build
-npm install --prefix functions
-npm run build --prefix functions
+npm run preview
 ```
 
-## Deployment
+The production output is generated in `dist/`.
 
-Every push to `main` triggers `.github/workflows/deploy.yml`. The workflow checks TypeScript, runs tests, builds Functions for verification, creates the frontend and deploys `dist` with official GitHub Pages actions. See `docs/DEPLOYMENT.md`.
+## Firebase setup summary
 
-## Content integrity
+1. Create a Firebase project.
+2. Enable **Authentication → Email/Password** provider only.
+3. Do not enable Google, Facebook, Apple or any social provider.
+4. Create a Firestore database.
+5. Enable Firebase Storage.
+6. Install Firebase CLI locally and log in.
+7. Deploy rules and indexes:
 
-The repository includes editorial demonstration summaries, not fabricated sacred verses. Full sacred text is intentionally omitted until a recognised edition is selected and credited. Festival records do not claim fixed dates until a year, source and Asia/Kolkata basis are verified. Temple records do not invent timings, prices or official links. Audio controls do not claim playback when no authorised file exists.
+```bash
+firebase use --add
+firebase deploy --only firestore:rules,firestore:indexes,storage
+```
 
-## Licence
+8. Set the Gemini key as a Firebase Function secret:
 
-MIT. Third-party sacred texts, translations, images and recordings may have separate rights and must be reviewed before publication.
+```bash
+firebase functions:secrets:set GEMINI_API_KEY
+```
+
+9. Deploy Functions:
+
+```bash
+cd functions
+npm install
+npm run build
+cd ..
+firebase deploy --only functions
+```
+
+10. Add the Firebase web config and Function URLs as GitHub repository secrets.
+
+See `docs/FIREBASE_SETUP.md` for complete steps.
+
+## Environment variables
+
+Frontend variables are public and start with `VITE_`:
+
+```bash
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+VITE_AI_ASSISTANT_URL=
+VITE_NEWSLETTER_URL=
+VITE_CONTACT_URL=
+```
+
+Server secrets must never be committed:
+
+```bash
+GEMINI_API_KEY
+```
+
+## Admin provisioning
+
+Admin access is controlled with Firebase custom claims. Users cannot become admins by editing Firestore data or frontend fields.
+
+Recommended initial admin process:
+
+1. Create a normal email/password account in the live app.
+2. Use Firebase Admin SDK locally or Cloud Shell to assign the first custom claim.
+3. After one admin exists, use the `provisionAdmin` Function to grant admin access to additional users.
+
+See `docs/ADMIN_SETUP.md`.
+
+## GitHub Pages deployment
+
+Deployment is handled by `.github/workflows/deploy.yml`.
+
+The workflow:
+
+1. Runs on pushes to `main` and manual dispatch.
+2. Checks out code.
+3. Installs dependencies.
+4. Runs TypeScript checks.
+5. Builds the Vite app.
+6. Copies `index.html` to `404.html` for SPA routing.
+7. Uploads the build artifact.
+8. Deploys to GitHub Pages.
+
+The Vite base path is set to `/daiva-naadam/` in `vite.config.ts`.
+
+## Current configuration status
+
+- GitHub repository: created and populated.
+- GitHub Pages workflow: committed.
+- Frontend build configuration: implemented.
+- Firebase client integration: implemented, pending real Firebase project values.
+- Email/password auth UI: implemented, pending Firebase config.
+- Firestore and Storage rules: implemented.
+- Firebase Functions: implemented, pending Firebase project deployment and Gemini key.
+- AI assistant UI and server proxy: implemented, pending Function deployment and `VITE_AI_ASSISTANT_URL`.
+- Admin dashboard: implemented, pending Firebase config and admin custom claim.
+
+## Content policy
+
+The repository includes sample devotional content and editorial introductions. It intentionally avoids fabricating sacred verses, temple timings, ticket prices or official claims. Sacred texts should be published only after source verification.
+
+## License
+
+This project is licensed under the MIT License. See `LICENSE`.
