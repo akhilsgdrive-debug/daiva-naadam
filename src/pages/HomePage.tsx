@@ -1,66 +1,41 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowRight, BookOpen, CalendarDays, Check, Copy, Landmark, Music2, Share2, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { ContentCard } from '../components/ContentCard';
-import { Seo } from '../components/Seo';
-import { useCatalog } from '../contexts/CatalogContext';
+import { ArrowRight, BellRing, BookOpen, CalendarDays, Copy, Headphones, Search, Share2, Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { byType } from '../data/content';
 import { useLanguage } from '../contexts/LanguageContext';
-import { db } from '../services/firebase';
+import ContentCard from '../components/ContentCard';
+import Newsletter from '../components/Newsletter';
 
-export function HomePage() {
-  const { items } = useCatalog();
-  const { language, text } = useLanguage();
-  const [copied, setCopied] = useState(false);
-  const [newsletter, setNewsletter] = useState<'idle'|'busy'|'success'|'error'|'unconfigured'>('idle');
-  const quoteTe = 'శ్రద్ధతో చేసిన ప్రతి మంచి పని మనసుకు ప్రశాంతతను అందిస్తుంది.';
-  const quoteEn = 'Every good act performed with sincerity brings peace to the mind.';
-  const share = async () => { const payload = { title: 'దైవనాదం', text: language === 'te' ? quoteTe : quoteEn, url: location.href }; if (navigator.share) await navigator.share(payload); else await navigator.clipboard.writeText(`${payload.text} ${payload.url}`); };
-  const copy = async () => { await navigator.clipboard.writeText(language === 'te' ? quoteTe : quoteEn); setCopied(true); setTimeout(() => setCopied(false), 1600); };
-  const subscribe = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); if (!db) { setNewsletter('unconfigured'); return; }
-    setNewsletter('busy'); const form = event.currentTarget; const data = new FormData(form);
-    try { await addDoc(collection(db, 'newsletterSubscribers'), { email: String(data.get('email')).trim().toLowerCase(), consent: true, status: 'active', createdAt: serverTimestamp() }); setNewsletter('success'); form.reset(); }
-    catch { setNewsletter('error'); }
-  };
-  const deities = items.filter(item => item.type === 'deity').slice(0, 6);
-  const stotrams = items.filter(item => item.type === 'stotram').slice(0, 4);
-  const temples = items.filter(item => item.type === 'temple').slice(0, 3);
-  const festivals = items.filter(item => item.type === 'festival').slice(0, 4);
-  const articles = items.filter(item => item.type === 'article').slice(0, 4);
-
+export default function HomePage() {
+  const { language,text }=useLanguage();
+  const navigate=useNavigate(); const [query,setQuery]=useState(''); const [copied,setCopied]=useState(false);
+  const blessing=text('దైవ స్మరణ మనసుకు నిలకడను, ప్రతి కార్యానికి పవిత్రమైన ఉద్దేశాన్ని అందిస్తుంది.','Divine remembrance brings steadiness to the mind and a sacred intention to each action.');
+  const date=useMemo(()=>new Intl.DateTimeFormat(language==='te'?'te-IN':'en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date()),[language]);
+  const submit=(e:React.FormEvent)=>{e.preventDefault();if(query.trim())navigate(`/search?q=${encodeURIComponent(query.trim())}`)};
+  const share=async()=>{const data={title:'దైవనాదం',text:blessing,url:window.location.href};if(navigator.share)await navigator.share(data);else await navigator.clipboard.writeText(`${blessing} ${window.location.href}`)};
   return <>
-    <Seo title={text('దైవనాదం — భక్తికి స్వరం', 'Daiva Naadam — Where Devotion Finds Its Voice')} description={text('తెలుగు భక్తి, స్తోత్రాలు, మంత్రాలు, దేవాలయాలు, పండుగలు, ఆధ్యాత్మిక జ్ఞానం.', 'Telugu devotion, stotrams, mantras, temples, festivals and spiritual learning.')} path="/" />
-    <section className="hero">
-      <div className="hero-pattern" aria-hidden="true" />
-      <div className="hero-content">
-        <span className="hero-kicker"><Sparkles /> {text('ప్రతి ఉదయం ఒక పవిత్ర ఆరంభం', 'A sacred beginning, every day')}</span>
-        <h1>ఓం నమో నారాయణాయ</h1>
-        <p className="telugu-lead">{text('దైవ స్మరణతో ప్రతి రోజు పవిత్రం చేసుకోండి.', 'Make every day sacred through divine remembrance.')}</p>
-        <p>{text('భక్తి, సంప్రదాయం, ఆధ్యాత్మికత యొక్క అందాన్ని తెలుసుకోండి.', 'Discover the beauty of devotion, tradition and spirituality.')}</p>
-        <div className="hero-actions"><Link className="button" to="/stotrams">{text('భక్తి సాహిత్యాన్ని చూడండి', 'Explore devotional content')} <ArrowRight /></Link><Link className="button secondary" to="/songs"><Music2 /> {text('భక్తి సంగీతం', 'Devotional music')}</Link></div>
-        <small>{text('తెలుగు ప్రథమం • ఆంగ్ల వివరణలు • మూలాలపై శ్రద్ధ', 'Telugu-first • English explanations • Source-conscious')}</small>
-      </div>
-      <div className="temple-visual" aria-label={text('సూర్యోదయ వేళ దక్షిణ భారత ఆలయ రూపకల్పన', 'Illustrated South Indian temple at sunrise')}>
-        <div className="sun-disc"/><div className="gopuram"><i/><i/><i/><i/><i/><span>ॐ</span></div><div className="temple-base"/><div className="lamp-row">{Array.from({length: 9}).map((_,i)=><b key={i}/>)}</div>
+    <section className="hero-glow relative isolate min-h-[680px] overflow-hidden text-ivory sm:min-h-[620px]">
+      <div className="temple-pattern absolute inset-0 opacity-20"/><div className="absolute -right-28 bottom-[-24rem] h-[46rem] w-[46rem] rounded-full border border-gold/20 sacred-disc opacity-75"/>
+      <div className="relative mx-auto grid min-h-[680px] max-w-7xl items-center gap-10 px-4 py-16 sm:min-h-[620px] sm:px-6 lg:grid-cols-[1.08fr_.92fr] lg:px-8">
+        <div className="max-w-3xl animate-fadeUp"><p className="ornament mb-6 text-xs font-semibold uppercase tracking-[.25em]">DAIVA NAADAM · THE DIVINE SOUND</p><h1 className="telugu text-5xl font-bold leading-[1.32] text-ivory sm:text-6xl lg:text-7xl">ఓం నమో నారాయణాయ</h1><p className="telugu mt-5 text-xl text-gold sm:text-2xl">దైవ స్మరణతో ప్రతి రోజు పవిత్రం చేసుకోండి.</p><p className="mt-4 max-w-xl font-serif text-xl text-ivory/75 sm:text-2xl">Discover the beauty of devotion, tradition, and spirituality.</p><div className="mt-8 flex flex-wrap gap-3"><Link className="btn-primary !bg-gold !text-brown" to="/stotrams"><BookOpen size={18}/>{text('భక్తి సాహిత్యం చూడండి','Explore devotional content')}</Link><Link className="btn-secondary !border-ivory/30 !bg-white/10 !text-ivory" to="/songs"><Headphones size={18}/>{text('భక్తి సంగీతం','Listen to devotional music')}</Link></div><form onSubmit={submit} className="mt-8 flex max-w-xl rounded-full border border-gold/30 bg-white/10 p-2 backdrop-blur"><label className="sr-only" htmlFor="hero-search">Search</label><input id="hero-search" className="min-w-0 flex-1 bg-transparent px-4 text-sm text-white outline-none placeholder:text-white/50" placeholder={text('స్తోత్రాలు, దేవాలయాలు, పండుగలు వెతకండి…','Search stotrams, temples, festivals…')} value={query} onChange={e=>setQuery(e.target.value)}/><button className="grid h-11 w-11 place-items-center rounded-full bg-gold text-brown" aria-label="Search"><Search size={18}/></button></form>
+        </div>
+        <div className="relative mx-auto hidden h-[430px] w-full max-w-md lg:block" aria-hidden="true"><div className="sacred-disc absolute inset-0 rounded-full opacity-90"/><div className="absolute inset-[18%] grid place-items-center rounded-full border border-gold/60 bg-maroon/80 shadow-2xl"><BellRing className="text-gold" size={84} strokeWidth={1}/><span className="absolute bottom-16 font-serif text-sm tracking-[.3em] text-gold">ॐ · శాంతి · ॐ</span></div></div>
       </div>
     </section>
 
-    <section className="blessing-section page-width">
-      <div className="blessing-card"><div className="blessing-icon">ॐ</div><div><span className="eyebrow"><CalendarDays /> {new Intl.DateTimeFormat(language === 'te' ? 'te-IN' : 'en-IN', { dateStyle: 'full' }).format(new Date())}</span><h2>{text('నేటి దైవ ఆశీర్వాదం', "Today's Divine Blessing")}</h2><blockquote>“{language === 'te' ? quoteTe : quoteEn}”</blockquote><p>{text('ఇది దైవనాదం సంపాదకీయ ప్రేరణ. ప్రాచీన గ్రంథ ఉల్లేఖనం కాదు.', 'Daiva Naadam editorial inspiration. This is not an ancient scripture quotation.')}</p></div><div className="blessing-actions"><button className="icon-button labeled" onClick={share}><Share2 /> {text('పంచుకోండి', 'Share')}</button><button className="icon-button labeled" onClick={copy}>{copied ? <Check /> : <Copy />} {copied ? text('కాపీ అయింది', 'Copied') : text('కాపీ', 'Copy')}</button></div></div>
-    </section>
+    <section className="page-shell -mt-10 relative z-10"><div className="card grid overflow-hidden lg:grid-cols-[.7fr_1.3fr]"><div className="bg-maroon p-7 text-ivory sm:p-9"><p className="text-xs font-semibold uppercase tracking-[.2em] text-gold">{text('నేటి దైవ ఆశీర్వచనం','Today’s Divine Blessing')}</p><p className="mt-4 text-sm text-ivory/65">{date}</p><Sparkles className="mt-8 text-gold" size={34}/><p className="mt-3 text-xs text-ivory/55">{text('దైవం','Associated deity')}: {text('శ్రీ నారాయణుడు','Sri Narayana')}</p></div><div className="p-7 sm:p-9"><blockquote className="telugu text-2xl font-medium leading-[1.8] text-maroon dark:text-ivory">“{blessing}”</blockquote><p className="muted mt-3 text-xs">{text('సంపాదకీయ దినచర్య సందేశం. పురాతన శాస్త్ర వాక్యంగా పేర్కొనబడలేదు.','Editorial daily reflection. It is not presented as an ancient scripture quotation.')}</p><div className="mt-6 flex gap-3"><button className="btn-secondary" onClick={async()=>{await navigator.clipboard.writeText(blessing);setCopied(true);setTimeout(()=>setCopied(false),1800)}}><Copy size={16}/>{copied?text('కాపీ అయింది','Copied'):text('కాపీ','Copy')}</button><button className="btn-secondary" onClick={share}><Share2 size={16}/>{text('పంచుకోండి','Share')}</button></div></div></div></section>
 
-    <HomeSection eyebrow={text('దివ్య దర్శనం', 'Explore the Divine')} title={text('దేవతల గురించి తెలుసుకోండి', 'Meet the divine')} icon={<Sparkles />} link="/deities" text={text('అన్ని దేవతలు', 'All deities')}><div className="card-grid three">{deities.map(item => <ContentCard key={item.id} item={item} />)}</div></HomeSection>
-    <HomeSection eyebrow={text('నిత్య పారాయణం', 'Daily recitation')} title={text('ప్రసిద్ధ స్తోత్రాలు', 'Popular stotrams')} icon={<BookOpen />} link="/stotrams" text={text('అన్ని స్తోత్రాలు', 'All stotrams')}><div className="card-grid four">{stotrams.map(item => <ContentCard key={item.id} item={item} compact />)}</div></HomeSection>
-
-    <section className="music-band"><div className="page-width music-inner"><div><span className="eyebrow"><Music2 /> {text('దైవ స్వరాలు', 'Sacred sounds')}</span><h2>{text('భక్తి సంగీతానికి ఒక ప్రశాంతమైన స్థలం', 'A peaceful home for devotional music')}</h2><p>{text('ఉదయం నుంచి సాయంత్రం వరకు, స్వంత లేదా అనుమతి పొందిన ఆడియోతో నిర్మించబడే ప్లేలిస్టులు.', 'Playlists for morning to evening, built only with owned or authorised audio.')}</p><Link className="button light" to="/songs">{text('సంగీత విభాగం', 'Open music')} <ArrowRight /></Link></div><div className="record" aria-hidden="true"><span>దైవ<br/>నాదం</span></div></div></section>
-
-    <HomeSection eyebrow={text('పుణ్య క్షేత్రాలు', 'Sacred places')} title={text('ప్రముఖ దేవాలయాలు', 'Famous temples')} icon={<Landmark />} link="/temples" text={text('అన్ని దేవాలయాలు', 'All temples')}><div className="card-grid three">{temples.map(item => <ContentCard key={item.id} item={item} />)}</div></HomeSection>
-    <HomeSection eyebrow={text('పంచాంగ మార్గదర్శి', 'Calendar guide')} title={text('పండుగలు & విశేష దినాలు', 'Festivals & special occasions')} icon={<CalendarDays />} link="/festivals" text={text('పూర్తి క్యాలెండర్', 'Full calendar')}><div className="card-grid four">{festivals.map(item => <ContentCard key={item.id} item={item} compact />)}</div></HomeSection>
-    <HomeSection eyebrow={text('చదవండి • ఆలోచించండి', 'Read • Reflect')} title={text('ఆధ్యాత్మిక జ్ఞానం', 'Spiritual knowledge')} icon={<BookOpen />} link="/spiritual" text={text('అన్ని వ్యాసాలు', 'All articles')}><div className="card-grid four">{articles.map(item => <ContentCard key={item.id} item={item} compact />)}</div></HomeSection>
-
-    <section className="newsletter"><div><span className="eyebrow">{text('వారపు భక్తి పత్రిక', 'Weekly devotional letter')}</span><h2>{text('ఆధ్యాత్మికతతో అనుసంధానం అవ్వండి', 'Stay connected with spirituality')}</h2><p>{text('కొత్త వ్యాసాలు, పండుగ మార్గదర్శకాలు, ఎంపిక చేసిన భక్తి పాఠాలు. మీ సమ్మతితో మాత్రమే.', 'New articles, festival guides and selected devotional reading. Sent only with your consent.')}</p></div><form onSubmit={subscribe}><label className="sr-only" htmlFor="newsletter-email">Email</label><input id="newsletter-email" type="email" name="email" required placeholder="you@example.com" /><label className="consent"><input type="checkbox" required /> <span>{text('గోప్యతా విధానాన్ని అంగీకరిస్తున్నాను.', 'I agree to the privacy notice.')}</span></label><button className="button" disabled={newsletter === 'busy'}>{newsletter === 'busy' ? text('పంపుతోంది…', 'Subscribing…') : text('చందా తీసుకోండి', 'Subscribe')}</button>{newsletter === 'success' && <p className="form-success">{text('మీ చందా సేవ్ అయింది.', 'Your subscription was saved.')}</p>}{newsletter === 'error' && <p className="form-error">{text('చందా సేవ్ కాలేదు. మళ్లీ ప్రయత్నించండి.', 'Subscription could not be saved. Try again.')}</p>}{newsletter === 'unconfigured' && <p className="form-error">{text('Firebase సెటప్ తర్వాత చందా అందుబాటులో ఉంటుంది.', 'Subscriptions become available after Firebase setup.')}</p>}</form></section>
+    <HomeCollection type="deity" titleTe="దైవ స్వరూపాలను అన్వేషించండి" titleEn="Explore the Divine" limit={9}/>
+    <HomeCollection type="stotram" titleTe="ప్రసిద్ధ స్తోత్రాలు" titleEn="Popular Stotrams" limit={8} shaded/>
+    <section className="page-shell"><div className="mb-8 flex items-end justify-between"><div><p className="eyebrow">AUDIO LIBRARY</p><h2 className="section-title">{text('భక్తి సంగీతం','Devotional Music')}</h2><p className="muted mt-3 max-w-2xl">{text('అధీకృత ఆడియో ఫైళ్లు జోడించిన తర్వాత పూర్తి ప్లేయర్‌తో వినండి.','Listen with the full player when authorised audio files are uploaded.')}</p></div><Link className="hidden items-center gap-2 text-sm font-semibold text-saffron sm:flex" to="/songs">{text('అన్నీ చూడండి','View all')}<ArrowRight size={16}/></Link></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{byType('song').map(item=><ContentCard key={item.id} item={item}/>)}</div></section>
+    <HomeCollection type="temple" titleTe="ప్రముఖ దేవాలయాలు" titleEn="Famous Temples" limit={6} shaded/>
+    <HomeCollection type="festival" titleTe="పండుగలు & విశేష దినాలు" titleEn="Festivals & Special Occasions" limit={6}/>
+    <HomeCollection type="article" titleTe="ఆధ్యాత్మిక జ్ఞానం" titleEn="Spiritual Knowledge" limit={8} shaded/>
+    <Newsletter/>
   </>;
 }
 
-function HomeSection({ eyebrow,title,icon,link,text,children }: { eyebrow:string; title:string; icon:React.ReactNode; link:string; text:string; children:React.ReactNode }) { return <section className="home-section page-width"><div className="section-heading"><div><span className="eyebrow">{icon} {eyebrow}</span><h2>{title}</h2></div><Link className="text-link" to={link}>{text} <ArrowRight /></Link></div>{children}</section>; }
+function HomeCollection({type,titleTe,titleEn,limit,shaded=false}:{type:Parameters<typeof byType>[0];titleTe:string;titleEn:string;limit:number;shaded?:boolean}) {
+  const {text}=useLanguage(); const items=byType(type).slice(0,limit); const routes={deity:'deities',stotram:'stotrams',mantra:'mantras',song:'songs',temple:'temples',festival:'festivals',article:'spiritual'};
+  return <section className={shaded?'border-y border-gold/20 bg-gold/[.06]':''}><div className="page-shell"><div className="mb-8 flex items-end justify-between"><div><p className="eyebrow">{type.toUpperCase()}</p><h2 className="section-title">{text(titleTe,titleEn)}</h2></div><Link className="hidden items-center gap-2 text-sm font-semibold text-saffron sm:flex" to={`/${routes[type]}`}>{text('అన్నీ చూడండి','View all')}<ArrowRight size={16}/></Link></div><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{items.map(item=><ContentCard key={item.id} item={item}/>)}</div></div></section>;
+}
