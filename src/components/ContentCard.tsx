@@ -1,15 +1,20 @@
-import { useState } from 'react';
-import { BookOpen, Heart, Landmark, Music2, Sparkles, Volume2 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { ArrowUpRight, Headphones, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import type { ContentItem } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
-import { setFavorite } from '../services/userData';
-import type { ContentItem, ContentType } from '../types';
+import FavoriteButton from './FavoriteButton';
 
-const icons = { deity: Sparkles, stotram: BookOpen, mantra: Volume2, song: Music2, temple: Landmark, festival: Sparkles, article: BookOpen };
-const paths: Record<ContentType,string>={deity:'deities',stotram:'stotrams',mantra:'mantras',song:'songs',temple:'temples',festival:'festivals',article:'spiritual'};
-export function ContentCard({ item, compact = false }: { item: ContentItem; compact?: boolean }) {
-  const { language, text } = useLanguage(); const { user, configured } = useAuth(); const navigate = useNavigate(); const [saved, setSaved] = useState(false); const [busy, setBusy] = useState(false); const Icon = icons[item.type]; const detailPath = `/${paths[item.type]}/${item.slug}`;
-  const toggle = async () => { if (!user) { navigate('/auth'); return; } if (!configured) return; setBusy(true); try { await setFavorite(user.uid, item, !saved); setSaved(!saved); } finally { setBusy(false); } };
-  return <article className={`content-card ${compact ? 'compact' : ''}`}><div className={`card-art art-${item.type}`} aria-hidden="true">{item.image?<img src={item.image} alt="" loading="lazy"/>:<Icon size={compact ? 25 : 36} />}</div><div className="card-body"><div className="eyebrow">{item.category}</div><h3><Link to={detailPath}>{language === 'te' ? item.titleTe : item.titleEn}</Link></h3>{!compact && <p>{language === 'te' ? item.descriptionTe : item.descriptionEn}</p>}<div className="card-actions"><Link className="text-link" to={detailPath}>{text('వివరాలు చూడండి', 'View details')} <span aria-hidden="true">→</span></Link><button className={`icon-button ${saved ? 'active' : ''}`} onClick={toggle} disabled={busy} aria-label={text('ఇష్టమైన వాటిలో చేర్చండి', 'Save to favourites')} title={configured ? text('ఇష్టమైనవి', 'Favourite') : text('Firebase సెటప్ అవసరం', 'Firebase setup required')}><Heart size={18} fill={saved ? 'currentColor' : 'none'} /></button></div></div></article>;
+export default function ContentCard({ item }: { item: ContentItem }) {
+  const { language,text } = useLanguage();
+  const title = language==='te'?item.titleTe:item.titleEn;
+  const description = language==='te'?item.descriptionTe:item.descriptionEn;
+  return <article className="card card-hover group flex h-full flex-col overflow-hidden">
+    <div className="relative grid h-40 place-items-center overflow-hidden bg-gradient-to-br from-maroon to-brown text-gold">
+      {item.image?<img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70 transition duration-700 group-hover:scale-105" loading="lazy"/>:<div className="sacred-disc absolute h-56 w-56 rounded-full opacity-60 transition duration-700 group-hover:rotate-12 group-hover:scale-110"/>}
+      <span className="relative font-serif text-4xl font-bold" aria-hidden="true">{item.image?'':item.icon || 'ॐ'}</span>
+      <span className="absolute left-4 top-4 rounded-full border border-gold/35 bg-brown/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-ivory">{item.category}</span>
+      <div className="absolute right-3 top-3"><FavoriteButton itemId={item.id} compact/></div>
+    </div>
+    <div className="flex flex-1 flex-col p-5"><h3 className="telugu text-xl font-semibold leading-8 text-maroon dark:text-ivory">{title}</h3><p className="muted mt-2 line-clamp-3 text-sm leading-6">{description}</p>{item.location&&<span className="muted mt-3 flex items-center gap-1.5 text-xs"><MapPin size={14}/>{item.location}</span>}{item.type==='song'&&<span className="muted mt-3 flex items-center gap-1.5 text-xs"><Headphones size={14}/>{item.audioUrl?text('ఆడియో అందుబాటులో ఉంది','Audio available'):text('అధీకృత ఆడియో ఇంకా జోడించలేదు','Authorised audio not yet added')}</span>}<Link to={`/content/${item.slug}`} className="mt-5 inline-flex items-center gap-2 self-start text-sm font-semibold text-saffron hover:text-maroon dark:text-gold">{text('వివరాలు చూడండి','View details')}<ArrowUpRight size={16}/></Link></div>
+  </article>;
 }

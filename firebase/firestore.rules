@@ -2,57 +2,37 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
     function admin() { return signedIn() && request.auth.token.admin == true; }
-    function published() { return resource.data.publicationStatus == 'published'; }
-    function validUserProfile() {
-      return request.resource.data.keys().hasOnly(['email','displayName','language','createdAt','updatedAt'])
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.language in ['te','en'];
-    }
-    function validContent() {
-      return request.resource.data.keys().hasAll(['slug','titleTe','titleEn','descriptionTe','descriptionEn','category','publicationStatus'])
-        && request.resource.data.slug is string
-        && request.resource.data.titleTe is string
-        && request.resource.data.titleEn is string
-        && request.resource.data.publicationStatus in ['draft','published'];
-    }
+    function validContent() { return request.resource.data.titleTe is string && request.resource.data.titleEn is string && request.resource.data.status in ['draft', 'published']; }
 
-    match /users/{userId} {
-      allow create: if signedIn() && request.auth.uid == userId && validUserProfile();
-      allow read: if signedIn() && (request.auth.uid == userId || admin());
-      allow update: if signedIn() && request.auth.uid == userId && validUserProfile();
-      allow delete: if admin();
-      match /{privateCollection}/{documentId} {
-        allow read, create, update, delete: if signedIn() && (request.auth.uid == userId || admin());
-      }
+    match /users/{uid} {
+      allow create: if owner(uid) && !request.resource.data.keys().hasAny(['admin', 'role', 'claims']);
+      allow read, update, delete: if owner(uid) || admin();
     }
-
-    match /{contentCollection}/{contentId} {
-      allow read: if (contentCollection in ['deities','stotrams','mantras','songs','temples','festivals','articles','categories','siteSettings']) && (published() || admin());
-      allow create, update: if (contentCollection in ['deities','stotrams','mantras','songs','temples','festivals','articles','categories','siteSettings']) && admin() && validContent();
-      allow delete: if (contentCollection in ['deities','stotrams','mantras','songs','temples','festivals','articles','categories','siteSettings']) && admin();
+    match /favorites/{favoriteId} {
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid && favoriteId == request.auth.uid + '_' + request.resource.data.contentId;
+      allow read, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if false;
     }
-
-    match /newsletterSubscribers/{subscriberId} {
-      allow create: if request.resource.data.email is string
-        && request.resource.data.email.size() <= 254
-        && request.resource.data.consent == true
-        && request.resource.data.keys().hasOnly(['email','consent','status','createdAt']);
-      allow read, update, delete: if admin();
+    match /history/{historyId} {
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid && historyId == request.auth.uid + '_' + request.resource.data.contentId;
+      allow read, update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
-
-    match /contactMessages/{messageId} {
-      allow create: if request.resource.data.name is string
-        && request.resource.data.name.size() <= 120
-        && request.resource.data.email is string
-        && request.resource.data.email.size() <= 254
-        && request.resource.data.message is string
-        && request.resource.data.message.size() >= 10
-        && request.resource.data.message.size() <= 2000
-        && request.resource.data.keys().hasOnly(['name','email','message','status','createdAt']);
-      allow read, update, delete: if admin();
+    match /playlists/{playlistId} {
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow read, update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
+    match /newsletterSubscribers/{subscriberId} { allow read, write: if admin(); }
+    match /contactMessages/{messageId} { allow read, write: if admin(); }
+    match /rateLimits/{limitId} { allow read, write: if false; }
+    match /adminAudit/{auditId} { allow read: if admin(); allow write: if false; }
 
-    match /{document=**} { allow read, write: if false; }
+    match /{collectionName}/{documentId} {
+      allow read: if collectionName in ['deities','stotrams','mantras','songs','temples','festivals','articles','categories','siteSettings'] && (resource.data.status == 'published' || admin());
+      allow create, update: if collectionName in ['deities','stotrams','mantras','songs','temples','festivals','articles'] && admin() && validContent();
+      allow create, update, delete: if collectionName in ['categories','siteSettings'] && admin();
+      allow delete: if collectionName in ['deities','stotrams','mantras','songs','temples','festivals','articles'] && admin();
+    }
   }
 }
