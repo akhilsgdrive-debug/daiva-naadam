@@ -1,7 +1,0 @@
-{
-  "indexes": [
-    { "collectionGroup": "favorites", "queryScope": "COLLECTION_GROUP", "fields": [{ "fieldPath": "type", "order": "ASCENDING" }, { "fieldPath": "savedAt", "order": "DESCENDING" }] },
-    { "collectionGroup": "recentlyViewed", "queryScope": "COLLECTION_GROUP", "fields": [{ "fieldPath": "type", "order": "ASCENDING" }, { "fieldPath": "viewedAt", "order": "DESCENDING" }] }
-  ],
-  "fieldOverrides": []
-}
