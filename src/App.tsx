@@ -1,54 +1,17 @@
-import { Suspense, lazy, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
-import Layout from './layouts/Layout';
-import HomePage from './pages/HomePage';
-import CatalogPage from './pages/CatalogPage';
-import DetailPage from './pages/DetailPage';
-import SearchPage from './pages/SearchPage';
-import AuthPage from './pages/AuthPage';
-import ProtectedRoute from './components/ProtectedRoute';
-import StaticPage from './pages/StaticPage';
-import NotFoundPage from './pages/NotFoundPage';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { AuthProvider } from './contexts/AuthContext';
+import { CatalogProvider } from './contexts/CatalogContext';
+import { LanguageProvider } from './contexts/LanguageContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { AuthPage } from './pages/AuthPage';
+import { DetailPage } from './pages/DetailPage';
+import { HomePage } from './pages/HomePage';
+import { AboutPage, ContactPage, LegalPage } from './pages/InfoPages';
+import { ListingPage } from './pages/ListingPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { SearchPage } from './pages/SearchPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { AdminPage } from './pages/AdminPage';
 
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
-
-function ScrollAndTitle() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
-  return null;
-}
-
-export default function App() {
-  return (
-    <>
-      <ScrollAndTitle />
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="deities" element={<CatalogPage type="deity" />} />
-          <Route path="stotrams" element={<CatalogPage type="stotram" />} />
-          <Route path="mantras" element={<CatalogPage type="mantra" />} />
-          <Route path="songs" element={<CatalogPage type="song" />} />
-          <Route path="temples" element={<CatalogPage type="temple" />} />
-          <Route path="festivals" element={<CatalogPage type="festival" />} />
-          <Route path="spiritual" element={<CatalogPage type="article" />} />
-          <Route path="content/:slug" element={<DetailPage />} />
-          <Route path="search" element={<SearchPage />} />
-          <Route path="auth" element={<AuthPage />} />
-          <Route path="profile" element={<ProtectedRoute><Suspense fallback={<PageLoader />}><ProfilePage /></Suspense></ProtectedRoute>} />
-          <Route path="admin" element={<ProtectedRoute admin><Suspense fallback={<PageLoader />}><AdminPage /></Suspense></ProtectedRoute>} />
-          <Route path="about" element={<StaticPage page="about" />} />
-          <Route path="contact" element={<StaticPage page="contact" />} />
-          <Route path="privacy" element={<StaticPage page="privacy" />} />
-          <Route path="terms" element={<StaticPage page="terms" />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </>
-  );
-}
-
-function PageLoader() {
-  return <main className="page-shell"><div className="skeleton h-96" aria-label="Loading" /></main>;
-}
+export default function App(){return <BrowserRouter basename={import.meta.env.BASE_URL}><ThemeProvider><LanguageProvider><AuthProvider><CatalogProvider><Routes><Route element={<Layout/>}><Route index element={<HomePage/>}/><Route path="deities" element={<ListingPage type="deity"/>}/><Route path="deities/:slug" element={<DetailPage type="deity"/>}/><Route path="stotrams" element={<ListingPage type="stotram"/>}/><Route path="stotrams/:slug" element={<DetailPage type="stotram"/>}/><Route path="mantras" element={<ListingPage type="mantra"/>}/><Route path="mantras/:slug" element={<DetailPage type="mantra"/>}/><Route path="songs" element={<ListingPage type="song"/>}/><Route path="songs/:slug" element={<DetailPage type="song"/>}/><Route path="temples" element={<ListingPage type="temple"/>}/><Route path="temples/:slug" element={<DetailPage type="temple"/>}/><Route path="festivals" element={<ListingPage type="festival"/>}/><Route path="festivals/:slug" element={<DetailPage type="festival"/>}/><Route path="spiritual" element={<ListingPage type="article"/>}/><Route path="spiritual/:slug" element={<DetailPage type="article"/>}/><Route path="search" element={<SearchPage/>}/><Route path="auth" element={<AuthPage/>}/><Route path="profile" element={<ProfilePage/>}/><Route path="admin" element={<AdminPage/>}/><Route path="about" element={<AboutPage/>}/><Route path="contact" element={<ContactPage/>}/><Route path="privacy" element={<LegalPage kind="privacy"/>}/><Route path="terms" element={<LegalPage kind="terms"/>}/><Route path="not-found" element={<NotFoundPage/>}/><Route path="*" element={<NotFoundPage/>}/></Route></Routes></CatalogProvider></AuthProvider></LanguageProvider></ThemeProvider></BrowserRouter>}
