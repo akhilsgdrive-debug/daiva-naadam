@@ -1,29 +1,14 @@
+import { ListMusic, Pause, Play, Repeat2, Shuffle, SkipBack, SkipForward, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, Repeat2, Shuffle, SkipBack, SkipForward, Volume2 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
-import type { ContentItem } from '../types';
 
-export function AudioPlayer({ tracks }: { tracks: ContentItem[] }) {
-  const playable = tracks.filter(track => Boolean(track.audioUrl));
-  const { language, text } = useLanguage();
-  const audio = useRef<HTMLAudioElement>(null);
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [repeat, setRepeat] = useState(false);
-  if (!playable.length) return <div className="notice"><MusicNote /> <div><strong>{text('ఆడియో ఇంకా అందుబాటులో లేదు', 'Audio is not available yet')}</strong><p>{text('లైసెన్స్ పొందిన లేదా స్వంత ఆడియో ఫైళ్లు జోడించినప్పుడు మాత్రమే ప్లేయర్ సక్రియమవుతుంది.', 'The player activates only after licensed or owned audio files are added.')}</p></div></div>;
-  const track = playable[index];
-
-  useEffect(() => { setPlaying(false); setProgress(0); audio.current?.load(); }, [index]);
-  const toggle = async () => { if (!audio.current) return; if (playing) audio.current.pause(); else await audio.current.play(); setPlaying(!playing); };
-  const move = (delta: number) => setIndex(value => (value + delta + playable.length) % playable.length);
-  return <div className="audio-player">
-    <audio ref={audio} src={track.audioUrl} onTimeUpdate={event => setProgress(event.currentTarget.currentTime / (event.currentTarget.duration || 1) * 100)} onEnded={() => repeat ? void audio.current?.play() : move(1)} />
-    <div><span className="eyebrow">{text('ఇప్పుడు వినిపిస్తోంది', 'Now playing')}</span><strong>{language === 'te' ? track.titleTe : track.titleEn}</strong><small>{track.artist || text('దైవనాదం ఆడియో', 'Daiva Naadam Audio')}</small></div>
-    <div className="player-main"><button className="icon-button" title={text('షఫుల్', 'Shuffle')}><Shuffle size={17} /></button><button className="icon-button" onClick={() => move(-1)} title={text('మునుపటి', 'Previous')}><SkipBack /></button><button className="play-button" onClick={toggle}>{playing ? <Pause /> : <Play />}</button><button className="icon-button" onClick={() => move(1)} title={text('తర్వాతి', 'Next')}><SkipForward /></button><button className={`icon-button ${repeat ? 'active' : ''}`} onClick={() => setRepeat(!repeat)} title={text('మళ్ళీ', 'Repeat')}><Repeat2 size={17} /></button></div>
-    <input aria-label={text('ఆడియో ప్రోగ్రెస్', 'Audio progress')} type="range" min="0" max="100" value={progress} onChange={event => { if (audio.current) audio.current.currentTime = Number(event.target.value) / 100 * audio.current.duration; }} />
-    <label className="volume"><Volume2 size={17} /><input aria-label={text('వాల్యూమ్', 'Volume')} type="range" min="0" max="1" step="0.05" defaultValue="1" onChange={event => { if (audio.current) audio.current.volume = Number(event.target.value); }} /></label>
-  </div>;
+export default function AudioPlayer({ src,title,artist='DAIVA NAADAM' }: { src?:string; title:string; artist?:string }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [playing,setPlaying]=useState(false); const [progress,setProgress]=useState(0); const [duration,setDuration]=useState(0); const [volume,setVolume]=useState(.8);
+  const { text } = useLanguage();
+  useEffect(()=>()=>audioRef.current?.pause(),[]);
+  if(!src) return <div className="card p-6"><div className="flex items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold/20 text-maroon dark:text-gold"><ListMusic/></span><div><h3 className="font-semibold">{title}</h3><p className="muted mt-1 text-sm leading-6">{text('ఈ అంశానికి అధీకృత ఆడియో ఫైల్ ఇంకా జోడించలేదు. అందుబాటులో లేని ట్రాక్‌ను ప్లే అవుతున్నట్లు చూపించము.','No authorised audio file has been added for this item. Playback remains disabled rather than simulating a track.')}</p></div></div><div className="mt-5 flex items-center gap-2 opacity-45"><button disabled className="icon-button"><SkipBack size={16}/></button><button disabled className="icon-button"><Play size={18}/></button><button disabled className="icon-button"><SkipForward size={16}/></button><div className="h-1 flex-1 rounded bg-gold/30"/><Volume2 size={17}/></div></div>;
+  const toggle=async()=>{const a=audioRef.current;if(!a)return;if(a.paused){await a.play();setPlaying(true)}else{a.pause();setPlaying(false)}};
+  const time=(n:number)=>Number.isFinite(n)?`${Math.floor(n/60)}:${Math.floor(n%60).toString().padStart(2,'0')}`:'0:00';
+  return <div className="card p-6"><audio ref={audioRef} src={src} onTimeUpdate={e=>setProgress(e.currentTarget.currentTime)} onLoadedMetadata={e=>setDuration(e.currentTarget.duration)} onEnded={()=>setPlaying(false)}/><div className="flex items-center justify-between gap-4"><div><p className="font-semibold">{title}</p><p className="muted text-xs">{artist}</p></div><button className="icon-button" onClick={toggle}>{playing?<Pause/>:<Play/>}</button></div><input className="mt-5 w-full accent-maroon" type="range" min="0" max={duration||0} value={progress} onChange={e=>{if(audioRef.current) audioRef.current.currentTime=Number(e.target.value)}} aria-label="Track progress"/><div className="muted flex justify-between text-xs"><span>{time(progress)}</span><span>{time(duration)}</span></div><div className="mt-4 flex items-center gap-3"><Shuffle size={16}/><Repeat2 size={16}/><Volume2 size={16}/><input className="w-24 accent-maroon" type="range" min="0" max="1" step=".05" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);if(audioRef.current)audioRef.current.volume=v}} aria-label="Volume"/></div></div>;
 }
-function MusicNote() { return <Music2Icon />; }
-function Music2Icon() { return <span className="notice-icon" aria-hidden="true">♪</span>; }

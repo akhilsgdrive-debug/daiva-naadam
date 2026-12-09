@@ -1,44 +1,48 @@
-import { useState, type FormEvent } from 'react';
-import { Heart, Menu, Moon, Search, Sun, UserRound, X } from 'lucide-react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import { Heart, Menu, Moon, Search, Sun, UserCircle, X } from 'lucide-react';
+import { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import Logo from './Logo';
 
-const nav = [
-  ['deities','deities'], ['stotrams','stotrams'], ['mantras','mantras'], ['songs','songs'],
-  ['temples','temples'], ['festivals','festivals'], ['spiritual','spiritual'], ['about','about'],
+const navItems = [
+  ['deities','deities'],['stotrams','stotrams'],['mantras','mantras'],['songs','songs'],
+  ['temples','temples'],['festivals','festivals'],['spiritual','spiritual'],['about','about'],
 ] as const;
 
-export function Header() {
-  const { t, language, setLanguage, text } = useLanguage();
-  const { theme, toggleTheme } = useTheme();
+export default function Header() {
+  const [open,setOpen] = useState(false);
+  const [query,setQuery] = useState('');
+  const { language,setLanguage,t } = useLanguage();
+  const { theme,toggleTheme } = useTheme();
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const navigate = useNavigate();
-  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const form = new FormData(event.currentTarget); const q = String(form.get('q') || '').trim(); if (q) { navigate(`/search?q=${encodeURIComponent(q)}`); setSearchOpen(false); setOpen(false); } };
-
-  return <>
-    <a className="skip-link" href="#main-content">{text('ప్రధాన విషయానికి వెళ్ళండి', 'Skip to main content')}</a>
-    <header className="site-header">
-      <div className="announcement">{text('భక్తికి స్వరం... ఆధ్యాత్మికతకు చిరునామా', 'Where Devotion Finds Its Voice.')}</div>
-      <div className="nav-shell">
-        <Link className="brand" to="/" aria-label="Daiva Naadam home"><img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" /><span><strong>దైవనాదం</strong><small>DAIVA NAADAM</small></span></Link>
-        <nav className={`primary-nav ${open ? 'open' : ''}`} aria-label={text('ప్రధాన నావిగేషన్', 'Primary navigation')}>
-          <NavLink to="/" end onClick={() => setOpen(false)}>{t('home')}</NavLink>
-          {nav.map(([key,path]) => <NavLink key={path} to={`/${path}`} onClick={() => setOpen(false)}>{t(key)}</NavLink>)}
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if(query.trim()) { navigate(`/search?q=${encodeURIComponent(query.trim())}`); setOpen(false); }
+  };
+  return (
+    <header className="sticky top-0 z-50 border-b border-gold/25 bg-ivory/95 backdrop-blur-xl dark:bg-[#17100e]/95">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <Logo />
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary navigation">
+          {navItems.map(([path,key]) => <NavLink key={path} to={`/${path}`} className={({isActive})=>`rounded-full px-3 py-2 text-[13px] font-semibold transition ${isActive?'bg-gold/20 text-maroon dark:text-gold':'text-brown/75 hover:bg-gold/10 dark:text-ivory/75'}`}>{t(key)}</NavLink>)}
         </nav>
-        <div className="nav-tools">
-          <button className="icon-button" onClick={() => setSearchOpen(!searchOpen)} aria-label={t('search')}><Search /></button>
-          <button className="language-button" onClick={() => setLanguage(language === 'te' ? 'en' : 'te')} aria-label={text('భాష మార్చండి', 'Change language')}>{language === 'te' ? 'EN' : 'తె'}</button>
-          <button className="icon-button" onClick={toggleTheme} aria-label={text('థీమ్ మార్చండి', 'Toggle theme')}>{theme === 'dark' ? <Sun /> : <Moon />}</button>
-          <Link className="icon-button" to="/profile" aria-label={text('ఇష్టమైనవి', 'Favourites')}><Heart /></Link>
-          <Link className="icon-button account" to={user ? '/profile' : '/auth'} aria-label={t('signIn')}><UserRound /><span>{user?.displayName?.split(' ')[0] || t('signIn')}</span></Link>
-          <button className="icon-button menu-button" onClick={() => setOpen(!open)} aria-label={text('మెను', 'Menu')}>{open ? <X /> : <Menu />}</button>
+        <div className="flex items-center gap-1.5">
+          <button className="hidden min-h-10 rounded-full border border-gold/30 px-3 text-xs font-semibold sm:inline-flex sm:items-center" onClick={()=>setLanguage(language==='te'?'en':'te')} aria-label="Switch language">{language==='te'?'EN':'తె'}</button>
+          <button className="icon-button hidden sm:inline-flex" onClick={toggleTheme} aria-label={`Use ${theme==='light'?'dark':'light'} theme`}>{theme==='light'?<Moon size={18}/>:<Sun size={18}/>}</button>
+          <button className="icon-button hidden sm:inline-flex" onClick={()=>navigate('/profile')} aria-label="Favourites"><Heart size={18}/></button>
+          <button className="icon-button" onClick={()=>navigate(user?'/profile':'/auth')} aria-label={user?'Profile':'Sign in'}><UserCircle size={20}/></button>
+          <button className="icon-button xl:hidden" onClick={()=>setOpen(v=>!v)} aria-expanded={open} aria-controls="mobile-navigation" aria-label="Menu">{open?<X size={20}/>:<Menu size={20}/>}</button>
         </div>
       </div>
-      {searchOpen && <form className="header-search" onSubmit={submit}><Search /><input autoFocus name="q" placeholder={t('search')} aria-label={t('search')} /><button className="button small" type="submit">{t('search')}</button></form>}
+      {open && <div id="mobile-navigation" className="border-t border-gold/20 bg-ivory px-4 py-5 shadow-xl dark:bg-[#17100e] xl:hidden">
+        <form onSubmit={submit} className="mb-4 flex gap-2"><label className="sr-only" htmlFor="mobile-search">{t('search')}</label><input id="mobile-search" className="field" value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('search')}/><button className="icon-button" aria-label="Search"><Search size={18}/></button></form>
+        <nav className="grid grid-cols-2 gap-2" aria-label="Mobile navigation">{navItems.map(([path,key])=><NavLink key={path} to={`/${path}`} onClick={()=>setOpen(false)} className="rounded-xl border border-gold/20 p-3 text-sm font-semibold hover:bg-gold/10">{t(key)}</NavLink>)}</nav>
+        <div className="mt-4 flex gap-2"><button className="btn-secondary flex-1" onClick={()=>setLanguage(language==='te'?'en':'te')}>{language==='te'?'English':'తెలుగు'}</button><button className="btn-secondary flex-1" onClick={toggleTheme}>{theme==='light'?<Moon size={17}/>:<Sun size={17}/>} {theme==='light'?'Dark':'Light'}</button></div>
+      </div>}
     </header>
-  </>;
+  );
 }

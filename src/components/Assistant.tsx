@@ -1,29 +1,12 @@
-import { useState, type FormEvent } from 'react';
 import { Bot, Send, X } from 'lucide-react';
+import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 
-type Message = { role: 'user' | 'assistant'; text: string };
-export function Assistant() {
-  const { language, text } = useLanguage();
-  const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [busy, setBusy] = useState(false);
-  const endpoint = import.meta.env.VITE_AI_ASSISTANT_URL as string | undefined;
-  const send = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); const prompt = String(data.get('prompt') || '').trim(); if (!prompt || busy) return;
-    setMessages(value => [...value, { role: 'user', text: prompt }]); form.reset();
-    if (!endpoint) { setMessages(value => [...value, { role: 'assistant', text: text('AI సేవ ఇంకా కాన్ఫిగర్ కాలేదు. Firebase Function URL మరియు సర్వర్ రహస్య కీ అవసరం.', 'The AI service is not configured yet. A Firebase Function URL and server-side secret are required.') }]); return; }
-    setBusy(true);
-    try {
-      const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, language }) });
-      const payload = await response.json() as { reply?: string; error?: string };
-      if (!response.ok) throw new Error(payload.error || 'Request failed');
-      setMessages(value => [...value, { role: 'assistant', text: payload.reply || text('సమాధానం అందలేదు.', 'No answer was returned.') }]);
-    } catch { setMessages(value => [...value, { role: 'assistant', text: text('సహాయకుడు ప్రస్తుతం అందుబాటులో లేరు. దయచేసి తర్వాత ప్రయత్నించండి.', 'The assistant is unavailable right now. Please try again later.') }]); }
-    finally { setBusy(false); }
-  };
-  return <div className="assistant-wrap">
-    {open && <section className="assistant-panel" aria-label={text('ఆధ్యాత్మిక సహాయకుడు', 'Spiritual assistant')}><header><div><Bot /><span><strong>దైవనాదం</strong><small>{text('ఆధ్యాత్మిక సహాయకుడు', 'Spiritual assistant')}</small></span></div><button className="icon-button" onClick={() => setOpen(false)}><X /></button></header><div className="assistant-messages">{!messages.length && <p className="assistant-intro">{text('ఆధ్యాత్మిక భావనలు, పండుగలు, మంత్రాల సందర్భం గురించి అడగండి. సమాధానాలను విద్యా మార్గదర్శకంగా మాత్రమే పరిగణించండి.', 'Ask about spiritual concepts, festivals or mantra context. Treat answers as educational guidance, not authoritative scripture.')}</p>}{messages.map((message,index) => <div key={index} className={`message ${message.role}`}>{message.text}</div>)}{busy && <div className="message assistant">•••</div>}</div><form onSubmit={send}><input name="prompt" maxLength={800} required placeholder={text('మీ ప్రశ్న...', 'Your question...')} /><button className="icon-button" disabled={busy}><Send /></button></form></section>}
-    <button className="assistant-button" onClick={() => setOpen(!open)} aria-label={text('ఆధ్యాత్మిక సహాయకుడిని తెరవండి', 'Open spiritual assistant')}><Bot /><span>{text('సహాయకుడు', 'Ask')}</span></button>
-  </div>;
+interface Message { role:'user'|'assistant'; text:string }
+export default function Assistant() {
+  const [open,setOpen]=useState(false); const [input,setInput]=useState(''); const [messages,setMessages]=useState<Message[]>([]); const [busy,setBusy]=useState(false);
+  const { language,text }=useLanguage();
+  const endpoint=import.meta.env.VITE_AI_ASSISTANT_URL as string|undefined;
+  const submit=async(e:React.FormEvent)=>{e.preventDefault();const question=input.trim();if(!question||busy)return;setMessages(v=>[...v,{role:'user',text:question}]);setInput('');if(!endpoint){setMessages(v=>[...v,{role:'assistant',text:text('AI సేవ ఇంకా సురక్షిత సర్వర్‌కు అనుసంధానించలేదు. Firebase Function అమర్చిన తర్వాత ఇది పనిచేస్తుంది.','The AI service is not connected to its secure server function yet. It will work after the Firebase Function is deployed.')}]);return;}setBusy(true);try{const response=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:question,language})});const data=await response.json() as {reply?:string;error?:string};if(!response.ok)throw new Error(data.error||'Request failed');setMessages(v=>[...v,{role:'assistant',text:data.reply||text('సమాధానం అందలేదు.','No response was returned.')}]);}catch{setMessages(v=>[...v,{role:'assistant',text:text('ప్రస్తుతం సమాధానం అందించలేకపోతున్నాను. కొద్దిసేపటి తర్వాత ప్రయత్నించండి.','I cannot answer right now. Please try again shortly.')}]);}finally{setBusy(false)}};
+  return <><button onClick={()=>setOpen(true)} className="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-maroon text-gold shadow-2xl transition hover:scale-105 dark:bg-gold dark:text-maroon" aria-label={text('ఆధ్యాత్మిక సహాయకుడిని తెరవండి','Open spiritual assistant')}><Bot/></button>{open&&<section className="fixed inset-x-3 bottom-3 z-[60] flex max-h-[75vh] flex-col overflow-hidden rounded-3xl border border-gold/40 bg-ivory shadow-2xl dark:bg-[#211714] sm:left-auto sm:right-5 sm:w-[390px]" aria-label="దైవనాదం ఆధ్యాత్మిక సహాయకుడు"><header className="flex items-center justify-between bg-maroon p-4 text-ivory"><div><strong className="telugu block">{text('దైవనాదం ఆధ్యాత్మిక సహాయకుడు','DAIVA NAADAM Spiritual Assistant')}</strong><small className="text-ivory/65">{text('సంప్రదాయాన్ని గౌరవించే సాధారణ మార్గదర్శి','General guidance with respect for tradition')}</small></div><button onClick={()=>setOpen(false)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" aria-label="Close"><X size={18}/></button></header><div className="min-h-56 flex-1 space-y-3 overflow-y-auto p-4"><p className="rounded-2xl bg-gold/15 p-3 text-xs leading-5">{text('ఇది ఆధ్యాత్మిక విద్య కోసం మాత్రమే. శ్లోకాలు లేదా ఏకైక అధికారిక మత వ్యాఖ్యానాన్ని కల్పించదు.','For spiritual education only. It does not fabricate scripture or claim one universal religious interpretation.')}</p>{messages.map((m,i)=><p key={i} className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${m.role==='user'?'ml-auto bg-maroon text-ivory':'bg-white dark:bg-brown'}`}>{m.text}</p>)}{busy&&<p className="muted text-sm">{text('ఆలోచిస్తోంది…','Thinking…')}</p>}</div><form onSubmit={submit} className="flex gap-2 border-t border-gold/20 p-3"><label className="sr-only" htmlFor="assistant-input">Question</label><input id="assistant-input" className="field" maxLength={800} value={input} onChange={e=>setInput(e.target.value)} placeholder={text('మీ ప్రశ్న…','Your question…')}/><button className="icon-button shrink-0" disabled={busy||!input.trim()} aria-label="Send"><Send size={18}/></button></form></section>}</>;
 }

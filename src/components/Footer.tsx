@@ -1,15 +1,17 @@
+import { Github, Mail, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
+import Logo from './Logo';
 
-export function Footer() {
+export default function Footer() {
   const { text } = useLanguage();
-  return <footer className="site-footer">
-    <div className="footer-grid">
-      <div><Link className="brand footer-brand" to="/"><img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" /><span><strong>దైవనాదం</strong><small>DAIVA NAADAM</small></span></Link><p>{text('తెలుగు భక్తి, సంప్రదాయం, ఆధ్యాత్మిక జ్ఞానానికి గౌరవప్రదమైన డిజిటల్ వేదిక.', 'A respectful digital home for Telugu devotion, tradition and spiritual learning.')}</p></div>
-      <div><h3>{text('అన్వేషించండి', 'Explore')}</h3><Link to="/deities">{text('దేవతలు', 'Deities')}</Link><Link to="/stotrams">{text('స్తోత్రాలు', 'Stotrams')}</Link><Link to="/temples">{text('దేవాలయాలు', 'Temples')}</Link><Link to="/festivals">{text('పండుగలు', 'Festivals')}</Link></div>
-      <div><h3>{text('సమాచారం', 'Information')}</h3><Link to="/about">{text('మా గురించి', 'About')}</Link><Link to="/contact">{text('సంప్రదించండి', 'Contact')}</Link><Link to="/privacy">{text('గోప్యత', 'Privacy')}</Link><Link to="/terms">{text('నిబంధనలు', 'Terms')}</Link></div>
-      <div><h3>{text('గమనిక', 'Editorial note')}</h3><p>{text('పవిత్ర పాఠ్యాలు, అనువాదాలు ప్రచురించే ముందు మూల నిర్ధారణ జరుగుతుంది. ఆలయ సమయాలు అధికారిక మూలంతో తనిఖీ చేయండి.', 'Sacred texts and translations require source review before publication. Check temple timings with official sources.')}</p></div>
+  return <footer className="border-t border-gold/25 bg-[#2d1719] text-ivory">
+    <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+      <div><Logo/><p className="mt-5 max-w-sm text-sm leading-7 text-ivory/70">{text('భక్తికి స్వరం... ఆధ్యాత్మికతకు చిరునామా. తెలుగు భక్తి, సంప్రదాయం, ఆధ్యాత్మిక అధ్యయనానికి గౌరవప్రద వేదిక.','Where devotion finds its voice. A respectful home for Telugu devotion, tradition and spiritual study.')}</p></div>
+      <div><h2 className="font-serif text-lg font-semibold text-gold">{text('అన్వేషించండి','Explore')}</h2><div className="mt-4 grid gap-3 text-sm text-ivory/70"><Link to="/stotrams">{text('స్తోత్రాలు','Stotrams')}</Link><Link to="/mantras">{text('మంత్రాలు','Mantras')}</Link><Link to="/temples">{text('దేవాలయాలు','Temples')}</Link><Link to="/festivals">{text('పండుగలు','Festivals')}</Link></div></div>
+      <div><h2 className="font-serif text-lg font-semibold text-gold">{text('సమాచారం','Information')}</h2><div className="mt-4 grid gap-3 text-sm text-ivory/70"><Link to="/about">{text('మా గురించి','About Us')}</Link><Link to="/contact">{text('సంప్రదించండి','Contact')}</Link><Link to="/privacy">{text('గోప్యతా విధానం','Privacy Policy')}</Link><Link to="/terms">{text('నిబంధనలు','Terms & Conditions')}</Link></div></div>
+      <div><h2 className="font-serif text-lg font-semibold text-gold">{text('సంప్రదింపు','Contact')}</h2><div className="mt-4 grid gap-4 text-sm text-ivory/70"><span className="flex gap-2"><Mail size={17}/> Contact form</span><span className="flex gap-2"><MapPin size={17}/> India</span><a className="flex gap-2" href="https://github.com/akhilsgdrive-debug/daiva-naadam" target="_blank" rel="noreferrer"><Github size={17}/> Source repository</a></div></div>
     </div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} DAIVA NAADAM</span><span>{text('భక్తికి స్వరం... ఆధ్యాత్మికతకు చిరునామా', 'Where Devotion Finds Its Voice.')}</span></div>
+    <div className="border-t border-ivory/10 px-4 py-5 text-center text-xs text-ivory/50">© {new Date().getFullYear()} దైవనాదం · DAIVA NAADAM. {text('ఆధ్యాత్మిక విద్యా వేదిక.','A spiritual education platform.')}</div>
   </footer>;
 }
