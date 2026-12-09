@@ -1,6 +1,5 @@
 export type Language = 'te' | 'en';
 export type ContentType = 'deity' | 'stotram' | 'mantra' | 'song' | 'temple' | 'festival' | 'article';
-export type PublicationStatus = 'draft' | 'published';
 
 export interface ContentItem {
   id: string;
@@ -11,24 +10,18 @@ export interface ContentItem {
   descriptionTe: string;
   descriptionEn: string;
   category: string;
+  icon?: string;
+  image?: string;
   tags: string[];
   featured?: boolean;
-  image?: string;
   audioUrl?: string;
-  artist?: string;
   contentTe?: string;
   contentEn?: string;
-  transliteration?: string;
   source?: string;
   location?: string;
   officialUrl?: string;
-  dateBasis?: string;
-  publicationStatus?: PublicationStatus;
-  author?: string;
-  seoTitle?: string;
-  seoDescription?: string;
-  createdAt?: unknown;
-  updatedAt?: unknown;
+  dateLabel?: string;
+  status?: 'draft' | 'published';
 }
 
 export interface UserProfile {

@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; --maroon:#541B24; --gold:#D6AD60; --ivory:#FFF8EB; --brown:#35251E; --saffron:#D98B35; --paper:#fffdf8; }
+:root.dark { color-scheme: dark; --paper:#1d1512; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; min-width:320px; font-family:Inter,"Noto Sans Telugu",sans-serif; color:#35251E; background:#FFF8EB; -webkit-font-smoothing:antialiased; }
+.dark body { color:#f7ead4; background:#17100e; }
+a { color:inherit; text-decoration:none; }
+button,input,textarea,select { font:inherit; }
+button { cursor:pointer; }
+button:disabled { cursor:not-allowed; opacity:.55; }
+::selection { background:#D6AD60; color:#35251E; }
+:focus-visible { outline:3px solid #D98B35; outline-offset:3px; }
+
+@layer components {
+  .page-shell { @apply mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16; }
+  .eyebrow { @apply mb-3 text-xs font-semibold uppercase tracking-[0.23em] text-saffron dark:text-gold; }
+  .display-title { @apply font-serif text-4xl font-bold leading-[1.05] text-maroon dark:text-ivory sm:text-5xl lg:text-6xl; }
+  .section-title { @apply font-serif text-3xl font-bold text-maroon dark:text-ivory sm:text-4xl; }
+  .muted { @apply text-brown/70 dark:text-ivory/70; }
+  .card { @apply rounded-3xl border border-gold/30 bg-white/80 shadow-soft backdrop-blur-sm transition duration-300 dark:bg-brown/50; }
+  .card-hover { @apply hover:-translate-y-1 hover:border-gold/70 hover:shadow-xl; }
+  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-maroon px-5 py-3 text-sm font-semibold text-ivory shadow-lg transition hover:bg-[#6b2430] dark:bg-gold dark:text-brown dark:hover:bg-[#e5c27e]; }
+  .btn-secondary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-gold/70 bg-ivory/80 px-5 py-3 text-sm font-semibold text-maroon transition hover:bg-gold/20 dark:bg-brown dark:text-ivory; }
+  .icon-button { @apply inline-flex h-11 w-11 items-center justify-center rounded-full border border-gold/30 bg-white/80 text-maroon transition hover:border-gold hover:bg-gold/10 dark:bg-brown dark:text-ivory; }
+  .field { @apply min-h-12 w-full rounded-2xl border border-gold/35 bg-white px-4 py-3 text-brown placeholder:text-brown/45 focus:border-saffron dark:bg-[#261b17] dark:text-ivory dark:placeholder:text-ivory/40; }
+  .ornament { @apply flex items-center gap-3 text-gold before:h-px before:w-8 before:bg-gold after:h-px after:w-8 after:bg-gold; }
+  .prose-devotional { @apply mx-auto max-w-3xl text-lg leading-9 text-brown/85 dark:text-ivory/80; }
+  .prose-devotional p { @apply mb-6; }
+  .tag { @apply inline-flex rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold text-maroon dark:text-gold; }
+  .skeleton { @apply animate-pulse rounded-3xl bg-gold/15; }
+}
+
+.temple-pattern { background-image: radial-gradient(circle at 1px 1px,rgba(214,173,96,.22) 1px,transparent 0); background-size:24px 24px; }
+.hero-glow { background:radial-gradient(circle at 75% 45%,rgba(214,173,96,.34),transparent 33%),linear-gradient(135deg,#35171c 0%,#541B24 58%,#2b1c18 100%); }
+.gold-line { background:linear-gradient(90deg,transparent,#D6AD60,transparent); height:1px; }
+.sacred-disc { background:radial-gradient(circle,rgba(255,248,235,.98) 0 17%,rgba(214,173,96,.75) 18% 19%,transparent 20% 29%,rgba(214,173,96,.35) 30% 31%,transparent 32%),repeating-conic-gradient(from 0deg,rgba(214,173,96,.35) 0 3deg,transparent 3deg 15deg); }
+.dark .sacred-disc { background:radial-gradient(circle,#35251E 0 17%,rgba(214,173,96,.8) 18% 19%,transparent 20% 29%,rgba(214,173,96,.4) 30% 31%,transparent 32%),repeating-conic-gradient(from 0deg,rgba(214,173,96,.4) 0 3deg,transparent 3deg 15deg); }
+.telugu { font-family:"Noto Sans Telugu",Inter,sans-serif; }
+.skip-link { position:fixed; z-index:100; left:1rem; top:-5rem; background:#FFF8EB; color:#541B24; padding:.75rem 1rem; border-radius:.75rem; }
+.skip-link:focus { top:1rem; }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
