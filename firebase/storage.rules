@@ -1,0 +1,23 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.token.admin == true; }
+    function image() { return request.resource.contentType.matches('image/.*'); }
+    function audio() { return request.resource.contentType.matches('audio/.*'); }
+
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if admin()
+        && request.resource.size < 15 * 1024 * 1024
+        && (image() || audio());
+    }
+    match /users/{uid}/{allPaths=**} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && image();
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}
