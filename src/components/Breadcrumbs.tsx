@@ -1,0 +1,2 @@
+import { ChevronRight } from 'lucide-react'; import { Link } from 'react-router-dom'; import { useLanguage } from '../contexts/LanguageContext';
+export default function Breadcrumbs({items}:{items:{label:string;to?:string}[]}){const{t}=useLanguage();return <nav className="breadcrumbs" aria-label="Breadcrumb"><ol><li><Link to="/">{t('home')}</Link></li>{items.map(i=><li key={i.label}><ChevronRight size={14}/>{i.to?<Link to={i.to}>{i.label}</Link>:<span aria-current="page">{i.label}</span>}</li>)}</ol></nav>}
