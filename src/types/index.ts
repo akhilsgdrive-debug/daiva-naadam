@@ -10,9 +10,9 @@ export interface ContentItem {
   descriptionTe: string;
   descriptionEn: string;
   category: string;
+  tags: string[];
   icon?: string;
   image?: string;
-  tags: string[];
   featured?: boolean;
   audioUrl?: string;
   contentTe?: string;
@@ -21,14 +21,13 @@ export interface ContentItem {
   location?: string;
   officialUrl?: string;
   dateLabel?: string;
-  status?: 'draft' | 'published';
+  status?: 'sample' | 'verified';
 }
 
-export interface UserProfile {
-  uid: string;
-  email: string;
-  displayName?: string;
-  language: Language;
-  createdAt?: unknown;
-  updatedAt?: unknown;
+export interface AssistantEntry {
+  id: string;
+  keywords: string[];
+  answerTe: string;
+  answerEn: string;
+  links: { labelTe: string; labelEn: string; to: string }[];
 }

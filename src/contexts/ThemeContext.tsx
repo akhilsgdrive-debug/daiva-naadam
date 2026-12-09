@@ -1,35 +1,10 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-
-type Theme = 'light' | 'dark';
-
-interface ThemeContextValue {
-  theme: Theme;
-  toggleTheme: () => void;
+import { readStorage, writeStorage } from '../utils/storage';
+type Theme='light'|'dark';
+const ThemeContext=createContext<{theme:Theme;toggleTheme:()=>void}|null>(null);
+export function ThemeProvider({children}:{children:ReactNode}){
+  const [theme,setTheme]=useState<Theme>(()=>readStorage('dn-theme','light'));
+  useEffect(()=>{ document.documentElement.classList.toggle('dark',theme==='dark'); writeStorage('dn-theme',theme); },[theme]);
+  return <ThemeContext.Provider value={{theme,toggleTheme:()=>setTheme(v=>v==='light'?'dark':'light')}}>{children}</ThemeContext.Provider>;
 }
-
-const ThemeContext = createContext<ThemeContextValue | null>(null);
-
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const stored = localStorage.getItem('dn-theme') as Theme | null;
-    if (stored) return stored;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem('dn-theme', theme);
-  }, [theme]);
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme: () => setTheme(v => v === 'light' ? 'dark' : 'light') }}>
-      {children}
-    </ThemeContext.Provider>
-  );
-}
-
-export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (!context) throw new Error('useTheme must be used within ThemeProvider');
-  return context;
-}
+export function useTheme(){const value=useContext(ThemeContext);if(!value)throw new Error('ThemeProvider is missing');return value;}
