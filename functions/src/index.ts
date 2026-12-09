@@ -1,66 +1,20 @@
+import { onRequest } from 'firebase-functions/v2/https';
+import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
-import { setGlobalOptions } from 'firebase-functions/v2';
-import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { defineSecret } from 'firebase-functions/params';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import crypto from 'node:crypto';
 
 initializeApp();
-setGlobalOptions({ region: 'asia-south1', maxInstances: 10 });
 const geminiKey = defineSecret('GEMINI_API_KEY');
+const db = getFirestore();
+const allowedOrigins = new Set(['https://akhilsgdrive-debug.github.io','http://localhost:5173']);
 
-const assistantSystem = `You are దైవనాదం ఆధ్యాత్మిక సహాయకుడు, a respectful Telugu and English devotional assistant.
-Reply in the user's requested language. Distinguish traditional belief from historically verified fact.
-Never invent scripture quotations, verse numbers, temple timings, prices, or references. If uncertain, say so.
-Do not claim one religious interpretation is universally accepted. Keep responses concise and respectful.`;
+function cors(req:any,res:any){const origin=String(req.headers.origin||'');if(allowedOrigins.has(origin))res.set('Access-Control-Allow-Origin',origin);res.set('Vary','Origin');res.set('Access-Control-Allow-Methods','POST, OPTIONS');res.set('Access-Control-Allow-Headers','Content-Type, Authorization');}
+function ipHash(req:any){return crypto.createHash('sha256').update(String(req.ip||req.headers['x-forwarded-for']||'unknown')).digest('hex').slice(0,24)}
+async function rateLimit(req:any,limit=12){const key=`${ipHash(req)}_${new Date().toISOString().slice(0,13)}`;const ref=db.collection('rateLimits').doc(key);return db.runTransaction(async tx=>{const snap=await tx.get(ref);const count=snap.exists?Number(snap.data()?.count||0):0;if(count>=limit)return false;tx.set(ref,{count:count+1,updatedAt:FieldValue.serverTimestamp()},{merge:true});return true;});}
 
-export const devotionalAssistant = onCall(
-  { secrets: [geminiKey], enforceAppCheck: true, cors: true },
-  async request => {
-    if (!request.auth) throw new HttpsError('unauthenticated', 'Please sign in to use the assistant.');
-    const message = String(request.data?.message || '').trim();
-    const language = request.data?.language === 'en' ? 'English' : 'Telugu';
-    if (message.length < 2 || message.length > 1000) throw new HttpsError('invalid-argument', 'Message must be 2-1000 characters.');
+export const devotionalAssistant = onRequest({region:'asia-south1',secrets:[geminiKey],timeoutSeconds:30,memory:'256MiB'},async(req,res)=>{cors(req,res);if(req.method==='OPTIONS'){res.status(204).send('');return;}if(req.method!=='POST'){res.status(405).json({error:'Method not allowed'});return;}if(!allowedOrigins.has(String(req.headers.origin||''))){res.status(403).json({error:'Origin not allowed'});return;}const message=typeof req.body?.message==='string'?req.body.message.trim():'';const language=req.body?.language==='en'?'English':'Telugu';if(!message||message.length>800){res.status(400).json({error:'Message must be between 1 and 800 characters'});return;}if(!(await rateLimit(req))){res.status(429).json({error:'Request limit reached. Try again later.'});return;}try{const model=new GoogleGenerativeAI(geminiKey.value()).getGenerativeModel({model:'gemini-1.5-flash',systemInstruction:`You are the DAIVA NAADAM spiritual education assistant. Reply in ${language}. Be respectful and concise. Distinguish traditional belief from historically verified fact. Never fabricate scripture quotations, verse numbers, sources, temple timings, prices or official claims. State uncertainty clearly. Do not claim one interpretation is universally accepted. Encourage checking a reliable edition or official temple site where appropriate. Do not give medical, legal or financial advice.`});const result=await model.generateContent(message);res.json({reply:result.response.text()});}catch(error){console.error('assistant error',error);res.status(503).json({error:'Assistant unavailable'});}});
 
-    const db = getFirestore();
-    const rateRef = db.doc(`aiRateLimits/${request.auth.uid}`);
-    const now = Date.now();
-    await db.runTransaction(async transaction => {
-      const snap = await transaction.get(rateRef);
-      const data = snap.data();
-      const windowStart = data?.windowStart?.toMillis?.() || 0;
-      const count = now - windowStart < 60_000 ? (data?.count || 0) : 0;
-      if (count >= 10) throw new HttpsError('resource-exhausted', 'Please wait before asking another question.');
-      transaction.set(rateRef, { count: count + 1, windowStart: count === 0 ? FieldValue.serverTimestamp() : data?.windowStart }, { merge: true });
-    });
-
-    try {
-      const genAI = new GoogleGenerativeAI(geminiKey.value());
-      const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash', systemInstruction: assistantSystem });
-      const result = await model.generateContent(`Reply in ${language}. User: ${message}`);
-      return { answer: result.response.text() };
-    } catch {
-      throw new HttpsError('internal', 'The assistant is temporarily unavailable.');
-    }
-  },
-);
-
-export const subscribeNewsletter = onCall({ enforceAppCheck: true, cors: true }, async request => {
-  const email = String(request.data?.email || '').trim().toLowerCase();
-  const consent = request.data?.consent === true;
-  if (!/^\S+@\S+\.\S+$/.test(email) || !consent) throw new HttpsError('invalid-argument', 'Valid email and consent are required.');
-  const id = Buffer.from(email).toString('base64url');
-  await getFirestore().doc(`newsletterSubscribers/${id}`).set({ email, consent, active: true, createdAt: FieldValue.serverTimestamp() }, { merge: true });
-  return { ok: true };
-});
-
-export const provisionAdmin = onCall(async request => {
-  // Only an EXISTING administrator may provision another administrator.
-  // Bootstrap the first admin via the one-time Admin SDK script in docs/ADMIN_SETUP.md.
-  if (request.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Administrator access required.');
-  const uid = String(request.data?.uid || '');
-  if (!uid) throw new HttpsError('invalid-argument', 'User UID is required.');
-  await getAuth().setCustomUserClaims(uid, { admin: true });
-  return { ok: true };
-});
+export const provisionAdmin = onRequest({region:'asia-south1'},async(req,res)=>{cors(req,res);if(req.method==='OPTIONS'){res.status(204).send('');return;}if(req.method!=='POST'){res.status(405).json({error:'Method not allowed'});return;}const bearer=String(req.headers.authorization||'');if(!bearer.startsWith('Bearer ')){res.status(401).json({error:'Authentication required'});return;}try{const caller=await getAuth().verifyIdToken(bearer.slice(7));if(caller.admin!==true){res.status(403).json({error:'An existing administrator must provision another administrator'});return;}const uid=String(req.body?.uid||'');if(!uid){res.status(400).json({error:'uid required'});return;}await getAuth().setCustomUserClaims(uid,{admin:true});await db.collection('adminAudit').add({action:'grant_admin',targetUid:uid,actorUid:caller.uid,createdAt:FieldValue.serverTimestamp()});res.json({ok:true});}catch{res.status(401).json({error:'Invalid authentication'});}});
